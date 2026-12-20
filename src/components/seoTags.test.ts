@@ -14,9 +14,32 @@ describe('resolveSeoData', () => {
     });
   });
 
-  it('marks unknown posts and unknown routes as noindex', () => {
-    expect(resolveSeoData('/post/does-not-exist').noindex).toBe(true);
-    expect(resolveSeoData('/nope').noindex).toBe(true);
+  it('marks unknown posts, apps, and routes as noindex notFound', () => {
+    expect(resolveSeoData('/post/does-not-exist')).toMatchObject({
+      noindex: true,
+      notFound: true,
+    });
+    expect(resolveSeoData('/apps/does-not-exist')).toMatchObject({
+      noindex: true,
+      notFound: true,
+    });
+    expect(resolveSeoData('/apps')).toMatchObject({
+      noindex: true,
+      notFound: true,
+    });
+    expect(resolveSeoData('/nope')).toMatchObject({
+      noindex: true,
+      notFound: true,
+    });
+  });
+
+  it('reads app metadata as a valid noindex page', () => {
+    const data = resolveSeoData('/apps/imtwol');
+
+    expect(data.title).toBe('imtwol');
+    expect(data.noindex).toBe(true);
+    expect(data.notFound).toBeUndefined();
+    expect(data.article).toBeUndefined();
   });
 
   it('reads static routes from the seo map', () => {
@@ -36,6 +59,17 @@ describe('renderHeadHtml', () => {
     expect(html).toContain('content="noindex, follow"');
     expect(html).toContain(
       'rel="canonical" href="https://imeantto.be/profile"',
+    );
+    expect(html).toContain('"@type":"WebPage"');
+  });
+
+  it('renders app metadata as a valid noindex page', () => {
+    const html = renderHeadHtml('/apps/imtwol');
+
+    expect(html).toContain('<title>imtwol | imeanttobe</title>');
+    expect(html).toContain('<meta name="robots" content="noindex, follow" />');
+    expect(html).toContain(
+      '<link rel="canonical" href="https://imeantto.be/apps/imtwol" />',
     );
     expect(html).toContain('"@type":"WebPage"');
   });

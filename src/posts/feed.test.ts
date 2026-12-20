@@ -8,6 +8,7 @@ import {
   toCdata,
   toRfc822,
 } from './feed';
+import type { AppSummary } from '../apps';
 import type { PostWithId } from './index';
 
 const posts: PostWithId[] = [
@@ -51,22 +52,41 @@ const answer = 42;
 ];
 
 describe('getPrerenderPaths', () => {
-  it('includes every static route and every post', () => {
-    expect(getPrerenderPaths(posts)).toEqual([
+  it('includes every static route, post, and app', () => {
+    const apps: AppSummary[] = [
+      {
+        id: 'imtwol',
+        meta: { name: 'imtwol', description: '앱 설명' },
+      },
+    ];
+
+    expect(getPrerenderPaths(posts, apps)).toEqual([
       '/',
       '/profile',
       '/post',
       '/music',
       '/post/0002-second',
       '/post/0001-first',
+      '/apps/imtwol',
     ]);
   });
 });
 
 describe('buildSitemapXml', () => {
-  it('excludes the profile scaffold while retaining its prerendered route', () => {
-    expect(getPrerenderPaths(posts)).toContain('/profile');
+  it('excludes noindex routes while retaining their prerendered paths', () => {
+    const apps: AppSummary[] = [
+      {
+        id: 'imtwol',
+        meta: { name: 'imtwol', description: '앱 설명' },
+      },
+    ];
+
+    expect(getPrerenderPaths(posts, apps)).toContain('/profile');
+    expect(getPrerenderPaths(posts, apps)).toContain('/apps/imtwol');
     expect(buildSitemapXml(posts)).not.toContain('https://imeantto.be/profile');
+    expect(buildSitemapXml(posts)).not.toContain(
+      'https://imeantto.be/apps/imtwol',
+    );
   });
 
   it('uses precise lastmod values and omits unsupported static dates', () => {
