@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import clsx from 'clsx';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -8,6 +9,33 @@ import './highlight.css';
 interface MarkdownContentProps {
   content: string;
   slugPrefix?: string;
+}
+
+function createLinkComponent(slugPrefix?: string): Components['a'] {
+  return function MarkdownLink({ children, href }) {
+    const isFragment = typeof href === 'string' && href.startsWith('#');
+    const isMailto = typeof href === 'string' && href.startsWith('mailto:');
+    const isExternal = typeof href === 'string' && !isFragment && !isMailto;
+
+    const resolvedHref =
+      slugPrefix &&
+      isFragment &&
+      href.length > 1 &&
+      !href.slice(1).startsWith(slugPrefix)
+        ? `#${slugPrefix}${href.slice(1)}`
+        : href;
+
+    return (
+      <a
+        href={resolvedHref}
+        target={isExternal ? '_blank' : undefined}
+        rel={isExternal ? 'noreferrer' : undefined}
+        className="text-indigo underline hover:text-indigo-enhanced"
+      >
+        {children}
+      </a>
+    );
+  };
 }
 
 const components: Components = {
@@ -55,23 +83,7 @@ const components: Components = {
       {children}
     </p>
   ),
-  a: ({ children, href }) => {
-    const isExternal =
-      typeof href === 'string' &&
-      !href.startsWith('#') &&
-      !href.startsWith('mailto:');
-
-    return (
-      <a
-        href={href}
-        target={isExternal ? '_blank' : undefined}
-        rel={isExternal ? 'noreferrer' : undefined}
-        className="text-indigo underline hover:text-indigo-enhanced"
-      >
-        {children}
-      </a>
-    );
-  },
+  a: createLinkComponent(),
   img: ({ src, alt }) => (
     <img
       src={typeof src === 'string' ? src : undefined}
@@ -141,6 +153,14 @@ export default function MarkdownContent({
   content,
   slugPrefix,
 }: MarkdownContentProps) {
+  const resolvedComponents = useMemo(
+    () =>
+      slugPrefix
+        ? { ...components, a: createLinkComponent(slugPrefix) }
+        : components,
+    [slugPrefix],
+  );
+
   return (
     <ReactMarkdown
       remarkPlugins={[remarkGfm]}
@@ -149,7 +169,7 @@ export default function MarkdownContent({
           ? [[rehypeSlug, { prefix: slugPrefix }], rehypeHighlight]
           : [rehypeSlug, rehypeHighlight]
       }
-      components={components}
+      components={resolvedComponents}
     >
       {content}
     </ReactMarkdown>

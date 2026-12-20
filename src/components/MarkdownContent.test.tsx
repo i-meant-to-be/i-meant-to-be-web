@@ -48,6 +48,49 @@ describe('MarkdownContent', () => {
     ).toHaveAttribute('id', 'en-privacy-policy');
   });
 
+  it('prefixes internal fragment links to match prefixed heading ids without double-prefixing', () => {
+    render(
+      <MarkdownContent
+        content={
+          '## Privacy Policy\n\n[Policy](#privacy-policy) [Already](#en-privacy-policy) [Root](#) [External](https://example.com) [Mail](mailto:imeanttobe.dev@gmail.com)'
+        }
+        slugPrefix="en-"
+      />,
+    );
+
+    const heading = screen.getByRole('heading', {
+      level: 2,
+      name: 'Privacy Policy',
+    });
+    const policyLink = screen.getByRole('link', { name: 'Policy' });
+    expect(policyLink).toHaveAttribute('href', `#${heading.id}`);
+    expect(policyLink).not.toHaveAttribute('target');
+
+    expect(screen.getByRole('link', { name: 'Already' })).toHaveAttribute(
+      'href',
+      '#en-privacy-policy',
+    );
+    expect(screen.getByRole('link', { name: 'Root' })).toHaveAttribute(
+      'href',
+      '#',
+    );
+    expect(screen.getByRole('link', { name: 'External' })).toHaveAttribute(
+      'href',
+      'https://example.com',
+    );
+    expect(screen.getByRole('link', { name: 'External' })).toHaveAttribute(
+      'target',
+      '_blank',
+    );
+    expect(screen.getByRole('link', { name: 'Mail' })).toHaveAttribute(
+      'href',
+      'mailto:imeanttobe.dev@gmail.com',
+    );
+    expect(screen.getByRole('link', { name: 'Mail' })).not.toHaveAttribute(
+      'target',
+    );
+  });
+
   it('opens external links in a new tab while keeping anchor and mailto links in-place', () => {
     render(
       <MarkdownContent content="[외부](https://example.com) [목차](#top) [문의](mailto:imeanttobe.dev@gmail.com)" />,
