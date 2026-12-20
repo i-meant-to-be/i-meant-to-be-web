@@ -22,6 +22,19 @@ describe('extractHeadings', () => {
     ]);
   });
 
+  it('prepends an optional prefix to generated slugs', () => {
+    const content = `
+## Privacy Policy
+
+### Data deletion
+`;
+
+    expect(extractHeadings(content, 'en-')).toEqual([
+      { depth: 2, text: 'Privacy Policy', slug: 'en-privacy-policy' },
+      { depth: 3, text: 'Data deletion', slug: 'en-data-deletion' },
+    ]);
+  });
+
   it('ignores headings inside fenced code blocks', () => {
     const content = `
 ## 진짜 제목

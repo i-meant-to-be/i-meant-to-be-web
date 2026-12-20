@@ -29,12 +29,40 @@ describe('MarkdownContent', () => {
 
   it('renders normalized emphasis without exposing Markdown markers', () => {
     render(
-      <MarkdownContent content={`'**내용**'으로 **한국어**(English)는 '***강한 강조***'`} />,
+      <MarkdownContent
+        content={`'**내용**'으로 **한국어**(English)는 '***강한 강조***'`}
+      />,
     );
 
     expect(screen.getByText('내용').closest('strong')).not.toBeNull();
     expect(screen.getByText('한국어').closest('strong')).not.toBeNull();
     expect(screen.getByText('강한 강조').closest('strong')).not.toBeNull();
     expect(document.body).not.toHaveTextContent('**');
+  });
+
+  it('applies slugPrefix to heading ids when provided', () => {
+    render(<MarkdownContent content="## Privacy Policy" slugPrefix="en-" />);
+
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Privacy Policy' }),
+    ).toHaveAttribute('id', 'en-privacy-policy');
+  });
+
+  it('opens external links in a new tab while keeping anchor and mailto links in-place', () => {
+    render(
+      <MarkdownContent content="[외부](https://example.com) [목차](#top) [문의](mailto:imeanttobe.dev@gmail.com)" />,
+    );
+
+    const external = screen.getByRole('link', { name: '외부' });
+    expect(external).toHaveAttribute('target', '_blank');
+    expect(external).toHaveAttribute('rel', 'noreferrer');
+
+    const anchor = screen.getByRole('link', { name: '목차' });
+    expect(anchor).not.toHaveAttribute('target');
+    expect(anchor).not.toHaveAttribute('rel');
+
+    const mailto = screen.getByRole('link', { name: '문의' });
+    expect(mailto).not.toHaveAttribute('target');
+    expect(mailto).not.toHaveAttribute('rel');
   });
 });

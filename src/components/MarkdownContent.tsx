@@ -7,6 +7,7 @@ import './highlight.css';
 
 interface MarkdownContentProps {
   content: string;
+  slugPrefix?: string;
 }
 
 const components: Components = {
@@ -54,16 +55,23 @@ const components: Components = {
       {children}
     </p>
   ),
-  a: ({ children, href }) => (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      className="text-indigo underline hover:text-indigo-enhanced"
-    >
-      {children}
-    </a>
-  ),
+  a: ({ children, href }) => {
+    const isExternal =
+      typeof href === 'string' &&
+      !href.startsWith('#') &&
+      !href.startsWith('mailto:');
+
+    return (
+      <a
+        href={href}
+        target={isExternal ? '_blank' : undefined}
+        rel={isExternal ? 'noreferrer' : undefined}
+        className="text-indigo underline hover:text-indigo-enhanced"
+      >
+        {children}
+      </a>
+    );
+  },
   img: ({ src, alt }) => (
     <img
       src={typeof src === 'string' ? src : undefined}
@@ -129,11 +137,18 @@ const components: Components = {
   hr: () => <hr className="mt-8 border-on-cream/20 md:mt-10" />,
 };
 
-export default function MarkdownContent({ content }: MarkdownContentProps) {
+export default function MarkdownContent({
+  content,
+  slugPrefix,
+}: MarkdownContentProps) {
   return (
     <ReactMarkdown
       remarkPlugins={[remarkGfm]}
-      rehypePlugins={[rehypeSlug, rehypeHighlight]}
+      rehypePlugins={
+        slugPrefix
+          ? [[rehypeSlug, { prefix: slugPrefix }], rehypeHighlight]
+          : [rehypeSlug, rehypeHighlight]
+      }
       components={components}
     >
       {content}
