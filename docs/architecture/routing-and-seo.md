@@ -15,7 +15,7 @@
 | `src/components/jsonLd.ts`         | 라우트별 JSON-LD 그래프 (`BlogPosting`/`WebSite`/`WebPage`/`BreadcrumbList`)                                  |
 | `src/components/Seo.tsx`           | `seoTags.ts`의 결과를 렌더. 프리렌더 중에는 아무것도 렌더하지 않음 (§4)                                       |
 | `src/entry-server.tsx`             | 프리렌더 엔트리. 경로별 비동기 `render()`와 sitemap/RSS 생성 함수를 export                                           |
-| `src/posts/feed.ts`                | 프리렌더 경로 목록, sitemap XML, 전체 본문 RSS XML                                                            |
+| `src/posts/feed.ts`                | 프리렌더 경로 목록(정적·게시물·앱), sitemap XML, 전체 본문 RSS XML                                            |
 | `scripts/prerender.mjs`            | 모든 라우트를 정적 HTML로 굽고 `dist/404.html`, `dist/sitemap.xml`, `dist/rss.xml`을 씀                       |
 | `scripts/check-post-images.mjs`    | 게시물 이미지 참조 검증 (규칙: [`posts.md`](posts.md) §4-7)                                                   |
 | `public/robots.txt`                | 크롤링 허용 범위와 sitemap 위치                                                                               |
@@ -90,14 +90,19 @@ HTTP 404 계약을 따름.
 
 ## 4-1. 동적 라우트의 SEO
 
-`seo.ts`는 경로 문자열을 key로 쓰는 고정 매핑이라 `/post/:id`에는 쓸 수 없음. 이 분기는
-`seoTags.ts`의 `resolveSeoData(path)`가 담당함 — `/post/`로 시작하면 `getPostSummaryById`로 게시물
-frontmatter를 읽고, 그 외에는 `seo.ts`를 조회함. 없는 게시물 id와 매핑되지 않은 경로는 404
-전용 SEO 데이터가 됨.
+`seo.ts`는 경로 문자열을 key로 쓰는 고정 매핑이라 `/post/:id`와 `/apps/:id`에는 쓸 수 없음. 이
+분기는 `seoTags.ts`의 `resolveSeoData(path)`가 담당함.
+
+- `/post/`로 시작하면 `getPostSummaryById`로 게시물 frontmatter를 읽음.
+- `/apps/`로 시작하면 `getAppSummaryById`로 앱 `meta.json`을 읽고 `noindex: true`를 반환함.
+  프리렌더 대상에는 포함되나 `sitemap.xml`과 `rss.xml`에서는 제외함.
+- 그 외에는 `seo.ts`를 조회함. 없는 게시물·앱 id와 매핑되지 않은 경로(`/apps` 포함)는 404
+  전용 SEO 데이터가 됨.
 
 페이지 컴포넌트는 `<Seo path={path} />`만 넘기면 됨. 게시물 상세는
-`` `${routes.POST}/${id}` ``를 넘김. 프리렌더와 브라우저가 같은 `resolveSeoData`를 쓰므로 둘의
-head가 어긋날 수 없음. 동적 라우트는 `seo.ts`에 key를 추가하지 않음.
+`` `${routes.POST}/${id}` ``, 앱 정보 페이지는 `` `${routes.APPS}/${id}` ``를 넘김. 프리렌더와
+브라우저가 같은 `resolveSeoData`를 쓰므로 둘의 head가 어긋날 수 없음. 동적 라우트는 `seo.ts`에
+key를 추가하지 않음.
 
 ## 4-2. sitemap과 RSS 날짜·본문 계약
 

@@ -11,7 +11,8 @@
 ## 2. 디렉터리 구조
 
 각 파일의 책임은 주제 문서가 소유함 — 라우팅·SEO 계열은
-[`routing-and-seo.md`](routing-and-seo.md) §1, 게시물 원고는 [`posts.md`](posts.md).
+[`routing-and-seo.md`](routing-and-seo.md) §1, 게시물 원고는 [`posts.md`](posts.md),
+앱 정보 문서는 [`apps.md`](apps.md).
 
 ```text
 src/
@@ -27,6 +28,10 @@ src/
 │   ├── Callout.tsx                # 색상 배경으로 자식 콘텐츠 강조
 │   ├── TagList.tsx                # 상위 분류 배지 + 태그 pill
 │   ├── Tag.tsx                    # 네 가지 색상을 지원하는 태그
+│   ├── MarkdownContent.tsx        # GFM·슬러그·코드 하이라이팅 본문 렌더러
+│   ├── highlight.css              # rehype-highlight 토큰 스타일
+│   ├── TableOfContents.tsx        # 본문 목차 앵커
+│   ├── extractHeadings.ts         # 목차용 제목 추출
 │   ├── Seo.tsx
 │   ├── seoTags.ts
 │   └── jsonLd.ts
@@ -52,20 +57,24 @@ src/
 │   ├── PostDetailPage/
 │   │   ├── PostDetailPage.tsx
 │   │   └── components/
-│   │       ├── MarkdownContent.tsx
-│   │       ├── highlight.css
-│   │       ├── TableOfContents.tsx
 │   │       ├── PostListSection.tsx
 │   │       ├── ShareButton.tsx
 │   │       └── BackToListButton.tsx
+│   ├── AppPage/
+│   │   ├── AppPage.tsx
+│   │   └── components/
+│   │       └── LocaleToggle.tsx
 │   ├── MusicPage/
 │   │   └── MusicPage.tsx
 │   └── NotFoundPage/
 │       └── NotFoundPage.tsx
+├── apps/                         # 앱 정보 로더 + content/ 문서
+│   ├── content/                   # 앱별 meta.json, ko.md, en.md
+│   ├── loader.ts                  # 앱 라우트의 비동기 본문 로더
+│   └── index.ts                   # 앱 메타 조회 + 비동기 한/영 문서 로드
 ├── posts/                        # 게시물 로더 + content/ 원고
 │   ├── content/                   # 원고 `.md`만 모아둠
 │   ├── parsePost.ts               # frontmatter 파서
-│   ├── extractHeadings.ts         # 목차용 제목 추출
 │   ├── formatDate.ts
 │   ├── feed.ts
 │   ├── loader.ts                  # 상세 라우트의 비동기 본문 로더
@@ -99,7 +108,7 @@ src/
 - 페이지 전용이던 것이 두 번째 페이지에서 쓰이는 순간 공용 위치로 올림. 미리 공용으로 만들어
   두지 않음.
 - 표의 폴더는 필요할 때 만듦. 없는 폴더가 §2 트리에 보이지 않는 것은 문서 불일치가 아님(§1).
-- `src/posts/`, `src/routes/`처럼 이미 자기 폴더를 가진 도메인 코드는 이 표의 대상이 아님.
+- `src/apps/`, `src/posts/`, `src/routes/`처럼 이미 자기 폴더를 가진 도메인 코드는 이 표의 대상이 아님.
 
 ## 4. 프로필 프로젝트 로고
 

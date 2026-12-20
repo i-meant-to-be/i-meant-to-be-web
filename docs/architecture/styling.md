@@ -73,7 +73,7 @@ Tailwind 반응형 유틸리티는 `min-width` 기반이라 `md:*`가 기본값�
 `rehype-highlight`처럼 라이브러리가 런타임에 `<span class="hljs-keyword">` 같은 클래스명을
 직접 주입하면 `className` prop으로 타게팅할 수 없음. 이 경우에 한해 그 클래스명을 셀렉터로
 쓰는 전용 CSS 파일을 해당 컴포넌트 옆에 두고 `import './x.css'`함
-(예: `src/pages/PostDetailPage/components/highlight.css`).
+(예: `src/components/highlight.css`).
 
 - 우리가 작성하는 컴포넌트는 여전히 인라인 유틸리티 클래스를 씀.
 - 색은 가능하면 `@theme` 토큰을 CSS 변수(`var(--color-indigo)`)로 참조함. 코드 하이라이팅처럼
