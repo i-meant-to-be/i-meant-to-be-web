@@ -50,6 +50,17 @@ const routeObjects: RouteObject[] = [
         },
       },
       {
+        path: routes.APP_DETAIL,
+        id: 'AppPage',
+        lazy: async () => {
+          const [module, { loader }] = await Promise.all([
+            import('../pages/AppPage/AppPage'),
+            import('../apps/loader'),
+          ]);
+          return { Component: module.default, loader };
+        },
+      },
+      {
         path: routes.MUSIC,
         id: 'MusicPage',
         lazy: async () => {

@@ -41,6 +41,7 @@ Tailwind CSS 4로 구성하고 Vercel에 정적 SPA로 배포함.
 | [`styling.md`](architecture/styling.md)                     | 컬러 토큰, 클래스 작성, 반응형(`md:`)         |
 | [`routing-and-seo.md`](architecture/routing-and-seo.md)     | 라우트·SEO·프리렌더·404·sitemap·RSS 연동      |
 | [`posts.md`](architecture/posts.md)                         | 게시물 저작 계약 — frontmatter, 본문, 이미지  |
+| [`apps.md`](architecture/apps.md)                           | 앱 정보 페이지 저작 계약 — 폴더, 한/영 본문   |
 | [`docs.md`](architecture/docs.md)                           | 문서 작성 규칙 — 어미, 표현, 문서별 고유 책임 |
 
 ## 4. 작업별 필수 읽기
@@ -53,6 +54,7 @@ Tailwind CSS 4로 구성하고 Vercel에 정적 SPA로 배포함.
 | 컴포넌트·훅·타입 작성         | `react-conventions.md`, `project-structure.md`, `styling.md`         |
 | 페이지 title/description 변경 | `routing-and-seo.md`                                                 |
 | 게시물 추가·수정              | `posts.md` (외부 원고 이관은 `docs/workflows/add-new-post.md`)       |
+| 앱 정보 페이지 추가·수정      | `apps.md`                                                            |
 | 디자인 토큰 변경              | `styling.md`                                                         |
 | 문서 작성·수정                | `docs.md`                                                            |
 | 커밋 또는 PR 생성             | `docs/workflows/pull-request.md`                                     |

@@ -6,12 +6,12 @@ import TagList from '../../components/TagList';
 import routes from '../../routes/route';
 import { getAllPostSummaries } from '../../posts';
 import { formatDate } from '../../posts/formatDate';
-import { extractHeadings } from '../../posts/extractHeadings';
+import { extractHeadings } from '../../components/extractHeadings';
+import MarkdownContent from '../../components/MarkdownContent';
+import TableOfContents from '../../components/TableOfContents';
 import BackToListButton from './components/BackToListButton';
-import MarkdownContent from './components/MarkdownContent';
 import PostListSection from './components/PostListSection';
 import ShareButton from './components/ShareButton';
-import TableOfContents from './components/TableOfContents';
 import NotFoundPage from '../NotFoundPage/NotFoundPage';
 
 export default function PostDetailPage() {
