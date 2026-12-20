@@ -2,6 +2,7 @@ import { AUTHOR_NAME, OG_IMAGE_URL, SITE_NAME, SITE_URL } from '../site';
 import routes from '../routes/route';
 import seo from '../routes/seo';
 import { getPostSummaryById } from '../posts';
+import { getAppSummaryById } from '../apps';
 import { buildJsonLd, type ArticleInfo } from './jsonLd';
 
 export interface SeoData {
@@ -50,6 +51,19 @@ export function resolveSeoData(path: string): SeoData {
         // category는 태그의 상위 분류이므로 태그 목록 맨 앞에 함께 노출한다.
         tags: [post.meta.category, ...post.meta.tags],
       },
+    };
+  }
+
+  const appPrefix = `${routes.APPS}/`;
+
+  if (path.startsWith(appPrefix)) {
+    const app = getAppSummaryById(path.slice(appPrefix.length));
+    if (!app) return NOT_FOUND;
+
+    return {
+      title: app.meta.name,
+      description: app.meta.description,
+      noindex: true,
     };
   }
 

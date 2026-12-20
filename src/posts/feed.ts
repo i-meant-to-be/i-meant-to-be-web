@@ -8,6 +8,7 @@ import remarkGfm from 'remark-gfm';
 import { SITE_LANGUAGE, SITE_NAME, SITE_URL } from '../site';
 import routes from '../routes/route';
 import seo from '../routes/seo';
+import type { AppSummary } from '../apps';
 import type { PostWithId, PostSummary } from './index';
 
 const STATIC_PATHS = [routes.ROOT, routes.PROFILE, routes.POST, routes.MUSIC];
@@ -17,9 +18,16 @@ function postPath(post: PostSummary): string {
   return `${routes.POST}/${post.id}`;
 }
 
+function appPath(app: AppSummary): string {
+  return `${routes.APPS}/${app.id}`;
+}
+
 /** 프리렌더 대상 경로. noindex 라우트도 정적 HTML은 만든다. */
-export function getPrerenderPaths(posts: PostSummary[]): string[] {
-  return [...STATIC_PATHS, ...posts.map(postPath)];
+export function getPrerenderPaths(
+  posts: PostSummary[],
+  apps: AppSummary[] = [],
+): string[] {
+  return [...STATIC_PATHS, ...posts.map(postPath), ...apps.map(appPath)];
 }
 
 function escapeXml(value: string): string {

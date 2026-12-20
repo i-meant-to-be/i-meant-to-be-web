@@ -8,6 +8,7 @@ import './index.css';
 import routeObjects from './routes/routes';
 import { renderHeadHtml } from './components/seoTags';
 import { getAllPostSummaries, loadPost } from './posts';
+import { getAllAppSummaries } from './apps';
 import { buildRssXml, buildSitemapXml, getPrerenderPaths } from './posts/feed';
 
 export interface RenderResult {
@@ -40,7 +41,7 @@ export async function render(url: string): Promise<RenderResult> {
 }
 
 export function getPaths(): string[] {
-  return getPrerenderPaths(getAllPostSummaries());
+  return getPrerenderPaths(getAllPostSummaries(), getAllAppSummaries());
 }
 
 export function getSitemapXml(): string {
